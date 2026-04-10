@@ -11,12 +11,20 @@ Route::get('/user', function (Request $request) {
 Route::any('/proxy/{path}', function (Request $request, $path) {
     $placeholder_url = "https://jsonplaceholder.typicode.com/";
 
+    if(!$request->getQueryString()){
+        $full_route = $path;
+    }else{
+        $full_route = $path . '?' . $request->getQueryString();
+    }
+
+    $full_url = $placeholder_url . $full_route;
+
     if ($request->isMethod('GET')){
-        $response = Cache::remember($request->fullUrl(), 2000, function () use ($placeholder_url, $path) {
-            return Http::get($placeholder_url . $path)->body();
+        $response = Cache::remember($full_url, 2000, function () use ($full_url) {
+            return Http::get($full_url)->json();
         });
 
-        return response()->json($response, 200);
+        return response()->json($response);
     }else{
         return $request->getMethod();
     }
