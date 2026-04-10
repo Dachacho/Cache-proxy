@@ -67,5 +67,5 @@ Route::any('/proxy/{path}', function (Request $request, $path) {
 
     $header_cache_hit = $from_cache ? 'HIT' : 'MISS';
 
-    return response()->json($response)->header('X-CACHE_HIT', $header_cache_hit);
+    return response()->json($response)->header('X-Cache-Hit', $header_cache_hit);
 });
